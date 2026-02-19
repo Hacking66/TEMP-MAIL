@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GHOST TEMPMAIL • liquid</title>
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0,1" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        
+        /* smooth dark/light root */
+        :root { --glass-bg: rgba(255,255,255,0.2); --glass-border: rgba(255,255,255,0.1); }
+        .dark { --glass-bg: rgba(15,23,42,0.4); --glass-border: rgba(255,255,255,0.05); }
+
+        /* custom animations */
+        @keyframes float {
+            0%,100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        @keyframes glowPulse {
+            0%,100% { box-shadow: 0 0 10px rgba(56,189,248,0.3); }
+            50% { box-shadow: 0 0 25px rgba(56,189,248,0.7); }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-float { animation: float 4s ease-in-out infinite; }
+        .animate-shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); background-size: 200% 100%; animation: shimmer 2.5s infinite; }
+        .animate-glow { animation: glowPulse 2s infinite; }
+        .slide-up { animation: slideUp 0.4s ease-out; }
+
+        /* glassmorphic card */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        /* hide scroll */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* dropdown menu */
+        .dropdown-menu {
+            transform-origin: top right;
+            animation: scaleIn 0.15s ease-out;
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* splash progress */
+        .splash-progress {
+            transition: width 0.1s linear;
+        }
+
+        /* toast animations */
+        .toast-enter {
+            animation: toastIn 0.3s forwards;
+        }
+        .toast-exit {
+            animation: toastOut 0.3s forwards;
+        }
+        @keyframes toastIn {
+            0% { opacity: 0; transform: translate(-50%, 20px); }
+            100% { opacity: 1; transform: translate(-50%, 0); }
+        }
+        @keyframes toastOut {
+            0% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, 20px); }
+        }
+
+        /* loading spinner */
+        .spinner {
+            border: 2px solid rgba(255,255,255,0.2);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 transition-colors duration-700 min-h-screen flex items-center justify-center p-3">
+
+    <!-- SPLASH SCREEN (enhanced) -->
+    <div id="splashScreen" class="fixed inset-0 flex items-center justify-center z-50 bg-gradient-to-br from-indigo-900/90 via-purple-900/90 to-pink-900/90 dark:from-black dark:via-gray-900 dark:to-gray-800 backdrop-blur-xl transition-all duration-700">
+        <div class="text-center px-6 max-w-md">
+            <h1 class="text-5xl font-black text-white tracking-tight drop-shadow-2xl animate-pulse">🌑 TEMP GHOST</h1>
+            <p class="text-white/70 text-lg mt-2 font-light tracking-wider">no login • instant • vanish</p>
+            <!-- liquid loader -->
+            <div class="mt-10 relative h-2 w-64 mx-auto bg-white/20 rounded-full overflow-hidden">
+                <div id="loadingBar" class="absolute h-full w-0 bg-white rounded-full splash-progress shadow-[0_0_12px_#fff]"></div>
+            </div>
+            <div class="mt-6 flex justify-center">
+                <span class="material-symbols-outlined text-white/60 animate-spin text-3xl">autorenew</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="appContainer" class="w-full max-w-md hidden opacity-0 transition-opacity duration-700">
+        <!-- glassmorphic main card -->
+        <div class="glass-card rounded-3xl p-5 backdrop-blur-xl shadow-2xl border border-white/30 dark:border-white/10">
+            
+            <!-- HEADER with three-dots menu -->
+            <header class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-indigo-500 dark:text-indigo-400 text-3xl">mark_email_read</span>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-pink-500 bg-clip-text text-transparent">GHOSTBOX</h1>
+                </div>
+                <div class="flex items-center gap-2">
+                    <!-- dark mode toggle (refined) -->
+                    <button id="darkModeToggle" class="w-10 h-10 rounded-full bg-white/30 dark:bg-gray-800/50 backdrop-blur-sm flex items-center justify-center border border-white/20 transition-all hover:scale-110">
+                        <span class="material-symbols-outlined text-gray-700 dark:text-yellow-300 text-2xl">dark_mode</span>
+                    </button>
+                    
+                    <!-- three dots menu -->
+                    <div class="relative">
+                        <button id="menuDotsBtn" class="w-10 h-10 rounded-full bg-white/30 dark:bg-gray-800/50 backdrop-blur-sm flex items-center justify-center border border-white/20 transition-all hover:scale-110">
+                            <span class="material-symbols-outlined text-gray-700 dark:text-white">more_vert</span>
+                        </button>
+                        <!-- dropdown menu -->
+                        <div id="dropdownMenu" class="dropdown-menu hidden absolute right-0 mt-2 w-56 rounded-xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border border-white/30 dark:border-gray-700/50 shadow-2xl overflow-hidden z-50">
+                            <div class="p-2">
+                                <a href="https://whatsapp.com/channel/0029VaUpH7M9xVJln48FGV0A" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/40 transition text-gray-800 dark:text-gray-200">
+                                    <span class="material-symbols-outlined text-green-600">chat</span> WhatsApp Channel
+                                </a>
+                                <a href="https://chat.whatsapp.com/G6nAoDwgmoXG18VT2xvQKp" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/40 transition text-gray-800 dark:text-gray-200">
+                                    <span class="material-symbols-outlined text-green-600">group</span> WhatsApp Group
+                                </a>
+                                <a href="https://t.me/GHOST_IYI" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-900/40 transition text-gray-800 dark:text-gray-200">
+                                    <span class="material-symbols-outlined text-sky-500">send</span> Telegram
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ACTION BUTTONS (glass) -->
+            <div class="flex gap-3 mb-5">
+                <button id="changeMailBtn" class="flex-1 bg-indigo-500/80 hover:bg-indigo-600 backdrop-blur-sm text-white py-3.5 px-4 rounded-xl font-medium flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95 shadow-lg">
+                    <span class="material-symbols-outlined text-white/90">autorenew</span> Change
+                </button>
+                <button id="deleteMailBtn" class="flex-1 bg-rose-500/80 hover:bg-rose-600 backdrop-blur-sm text-white py-3.5 px-4 rounded-xl font-medium flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95 shadow-lg">
+                    <span class="material-symbols-outlined text-white/90">delete_forever</span> Delete
+                </button>
+            </div>
+
+            <!-- EMAIL CARD (glass + glow) -->
+            <div class="glass-card bg-gradient-to-br from-indigo-400/20 to-purple-400/20 p-5 rounded-2xl mb-5 border border-white/40 dark:border-white/5 animate-glow">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-white/70 dark:text-white/50 mb-1">temp address</p>
+                        <p id="currentEmail" class="text-lg font-semibold text-white dark:text-white break-all drop-shadow-md">loading...</p>
+                    </div>
+                    <button id="copyEmailBtn" class="bg-white/20 hover:bg-white/30 backdrop-blur-sm p-2.5 rounded-xl transition-all active:scale-90">
+                        <span class="material-symbols-outlined text-white">content_copy</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TIMER CARD + EXTEND -->
+            <div class="glass-card p-4 rounded-2xl mb-5 flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-600 dark:text-gray-300">⏳ expires in</p>
+                    <p id="timerDisplay" class="text-3xl font-mono font-bold text-indigo-600 dark:text-indigo-400 drop-shadow">10:00</p>
+                </div>
+                <button id="extendTimerBtn" class="bg-emerald-400/80 hover:bg-emerald-500 backdrop-blur-sm text-white p-3 rounded-xl flex items-center gap-2 transition-all hover:scale-105">
+                    <span class="material-symbols-outlined text-lg">add_alarm</span> +10min
+                </button>
+            </div>
+
+            <!-- INBOX SECTION -->
+            <div class="glass-card rounded-2xl overflow-hidden">
+                <div class="p-4 flex items-center justify-between border-b border-white/20 dark:border-white/5">
+                    <h2 class="font-semibold text-gray-800 dark:text-white flex items-center gap-1"><span class="material-symbols-outlined text-indigo-400">inbox</span> Inbox</h2>
+                    <button id="refreshInboxBtn" class="p-2 bg-white/30 dark:bg-gray-700/50 hover:bg-white/50 rounded-xl transition-all">
+                        <span class="material-symbols-outlined text-gray-700 dark:text-white">refresh</span>
+                    </button>
+                </div>
+                <div id="inboxContainer" class="max-h-96 overflow-y-auto no-scrollbar p-1">
+                    <!-- empty state (will be replaced by js) -->
+                    <div id="emptyInbox" class="flex flex-col items-center justify-center py-12 px-4">
+                        <span class="material-symbols-outlined text-6xl text-gray-400/50 dark:text-gray-600 mb-3">inbox</span>
+                        <p class="text-gray-500 dark:text-gray-400 text-center">no emails yet<br><span class="text-sm">waiting for whispers...</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EMAIL DETAIL SCREEN (glass) -->
+    <div id="emailDetailScreen" class="fixed inset-0 flex items-center justify-center z-40 backdrop-blur-xl bg-black/30 dark:bg-black/50 transition-all duration-500 opacity-0 pointer-events-none">
+        <div class="glass-card w-full max-w-md mx-4 rounded-3xl p-5 max-h-[90vh] overflow-auto scale-95 transition-all duration-300" id="detailCard">
+            <div class="flex items-center gap-3 mb-5">
+                <button id="backToInboxBtn" class="p-2 bg-white/30 dark:bg-gray-700/50 rounded-xl">
+                    <span class="material-symbols-outlined text-gray-800 dark:text-white">arrow_back</span>
+                </button>
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-white">📬 message</h2>
+            </div>
+            <div id="emailDetailContent" class="text-gray-700 dark:text-gray-300 space-y-4">
+                <!-- dynamic content -->
+            </div>
+            <button id="deleteEmailBtn" class="w-full mt-6 bg-rose-500/80 hover:bg-rose-600 text-white py-4 rounded-xl flex items-center justify-center gap-2 font-medium transition-all">
+                <span class="material-symbols-outlined">delete</span> delete message
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST (fixed) -->
+    <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-8 px-6 py-4 rounded-2xl shadow-2xl text-white backdrop-blur-xl z-50 hidden items-center gap-3 min-w-[200px] justify-center">
+        <span id="toastIcon" class="material-symbols-outlined">info</span>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script type="module">
+        // ========== STATE ==========
+        let currentAccount = { id: null, address: null, token: null };
+        let emails = [];
+        let timer = 600;
+        let timerInterval;
+        let inboxInterval;
+        let currentDomain = null;
+
+        // DOM elements
+        const splash = document.getElementById('splashScreen');
+        const app = document.getElementById('appContainer');
+        const loadingBar = document.getElementById('loadingBar');
+        const currentEmailEl = document.getElementById('currentEmail');
+        const copyBtn = document.getElementById('copyEmailBtn');
+        const changeBtn = document.getElementById('changeMailBtn');
+        const deleteMailBtn = document.getElementById('deleteMailBtn');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const extendBtn = document.getElementById('extendTimerBtn');
+        const inboxContainer = document.getElementById('inboxContainer');
+        const emptyInbox = document.getElementById('emptyInbox');
+        const refreshBtn = document.getElementById('refreshInboxBtn');
+        const detailScreen = document.getElementById('emailDetailScreen');
+        const backBtn = document.getElementById('backToInboxBtn');
+        const detailContent = document.getElementById('emailDetailContent');
+        const deleteEmailBtn = document.getElementById('deleteEmailBtn');
+        const darkToggle = document.getElementById('darkModeToggle');
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMessage');
+        const toastIcon = document.getElementById('toastIcon');
+        const menuDots = document.getElementById('menuDotsBtn');
+        const dropdown = document.getElementById('dropdownMenu');
+
+        // ========== UTILS ==========
+        const showToast = (msg, type = 'info') => {
+            const icons = { success: 'check_circle', error: 'error', warning: 'warning', info: 'info' };
+            toastIcon.textContent = icons[type] || 'info';
+            toastMsg.textContent = msg;
+            
+            let bg = 'bg-gray-800/90';
+            if (type === 'success') bg = 'bg-emerald-500/90';
+            else if (type === 'error') bg = 'bg-rose-500/90';
+            else if (type === 'warning') bg = 'bg-amber-500/90';
+            else if (type === 'info') bg = 'bg-sky-500/90';
+            
+            toast.className = `fixed left-1/2 -translate-x-1/2 bottom-8 px-6 py-4 rounded-2xl shadow-2xl text-white backdrop-blur-xl z-50 flex items-center gap-3 ${bg} toast-enter`;
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 2800);
+        };
+
+        // fetch with timeout
+        const fetchWithTimeout = async (url, opts = {}) => {
+            const controller = new AbortController();
+            const id = setTimeout(() => controller.abort(), 8000);
+            try {
+                return await fetch(url, { ...opts, signal: controller.signal });
+            } finally { clearTimeout(id); }
+        };
+
+        // escape HTML
+        const escapeHTML = (str) => str ? str.replace(/[&<>"]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[m]) : '';
+
+        // format date
+        const formatDate = (d) => {
+            const date = new Date(d);
+            const now = new Date();
+            const diff = (now - date) / 1000;
+            if (diff < 60) return 'just now';
+            if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+            if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+            return date.toLocaleDateString();
+        };
+
+        // spinner handlers
+        const showSpinner = (btn) => {
+            btn.dataset.orig = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner"></span> wait';
+            btn.disabled = true;
+        };
+        const hideSpinner = (btn) => {
+            if (btn.dataset.orig) btn.innerHTML = btn.dataset.orig;
+            btn.disabled = false;
+        };
+
+        // ========== API ==========
+        async function getNewEmail() {
+            showSpinner(changeBtn);
+            try {
+                timer = 600; updateTimerDisplay();
+                if (currentAccount.id) await deleteAccount(currentAccount.id);
+                
+                if (!currentDomain) {
+                    const res = await fetchWithTimeout('https://api.mail.tm/domains');
+                    const data = await res.json();
+                    currentDomain = data['hydra:member'][0].domain;
+                }
+                const username = Math.random().toString(36).substring(2,12);
+                const address = `${username}@${currentDomain}`;
+                const pass = 'temp_pass_'+Date.now();
+                
+                // create account
+                const accRes = await fetchWithTimeout('https://api.mail.tm/accounts', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ address, password: pass })
+                });
+                if (!accRes.ok) throw new Error('account fail');
+                const accData = await accRes.json();
+                currentAccount.id = accData.id;
+                currentAccount.address = address;
+
+                // token
+                const tokRes = await fetchWithTimeout('https://api.mail.tm/token', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ address, password: pass })
+                });
+                if (!tokRes.ok) throw new Error('token fail');
+                const tokData = await tokRes.json();
+                currentAccount.token = tokData.token;
+
+                currentEmailEl.textContent = currentAccount.address;
+                emails = [];
+                renderInbox();
+                showToast('new email ready', 'success');
+            } catch (e) {
+                showToast('failed: ' + e.message, 'error');
+            } finally { hideSpinner(changeBtn); }
+        }
+
+        async function deleteAccount(id) {
+            if (!currentAccount.token) return false;
+            try {
+                await fetchWithTimeout(`https://api.mail.tm/accounts/${id}`, {
+                    method: 'DELETE', headers: { 'Authorization': `Bearer ${currentAccount.token}` }
+                });
+                return true;
+            } catch { return false; }
+        }
+
+        async function checkInbox() {
+            if (!currentAccount.token) return;
+            try {
+                const res = await fetchWithTimeout('https://api.mail.tm/messages', {
+                    headers: { 'Authorization': `Bearer ${currentAccount.token}` }
+                });
+                if (res.status === 401) { showToast('session expired, renewing','warning'); getNewEmail(); return; }
+                if (!res.ok) throw new Error('fetch fail');
+                const data = await res.json();
+                emails = data['hydra:member'] || [];
+                emails.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+                renderInbox();
+                if (emails.length) showToast(`${emails.length} message(s)`, 'info');
+            } catch (e) { showToast('inbox error','error'); }
+        }
+
+        function renderInbox() {
+            if (!emails.length) {
+                inboxContainer.innerHTML = '<div class="flex flex-col items-center py-12"><span class="material-symbols-outlined text-6xl text-gray-400/50">inbox</span><p class="text-gray-500">empty</p></div>';
+                return;
+            }
+            let html = '';
+            emails.forEach(e => {
+                html += `<div class="email-item p-4 border-b border-white/10 hover:bg-white/20 dark:hover:bg-white/5 cursor-pointer transition-all slide-up" data-id="${e.id}">
+                    <div class="flex justify-between"><span class="font-medium truncate text-gray-800 dark:text-white">${escapeHTML(e.from.name || e.from.address)}</span><span class="text-xs text-gray-500">${formatDate(e.createdAt)}</span></div>
+                    <div class="font-semibold truncate text-gray-900 dark:text-white">${escapeHTML(e.subject||'(no subject)')}</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-300 truncate">${escapeHTML(e.intro||'')}</div>
+                </div>`;
+            });
+            inboxContainer.innerHTML = html;
+            document.querySelectorAll('.email-item').forEach(el => el.addEventListener('click', ()=> openEmail(el.dataset.id)));
+        }
+
+        async function openEmail(id) {
+            if (!currentAccount.token) return;
+            try {
+                const res = await fetchWithTimeout(`https://api.mail.tm/messages/${id}`, {
+                    headers: { 'Authorization': `Bearer ${currentAccount.token}` }
+                });
+                const email = await res.json();
+                detailContent.innerHTML = `
+                    <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold">${(email.from.name||'U')[0]}</div><div><p class="font-bold">${escapeHTML(email.from.name||email.from.address)}</p><p class="text-xs opacity-70">${formatDate(email.createdAt)}</p></div></div>
+                    <div class="border-t border-white/20 pt-3"><h3 class="font-bold text-lg">${escapeHTML(email.subject||'')}</h3><p class="whitespace-pre-wrap mt-2">${escapeHTML(email.text||'no content')}</p></div>
+                `;
+                detailScreen.classList.remove('opacity-0','pointer-events-none');
+                detailScreen.firstElementChild.classList.remove('scale-95');
+            } catch { showToast('cannot open','error'); }
+        }
+
+        // ========== UI ACTIONS ==========
+        function hideDetail() {
+            detailScreen.classList.add('opacity-0','pointer-events-none');
+            detailScreen.firstElementChild.classList.add('scale-95');
+        }
+
+        // COPY FIXED (with fallback)
+        copyBtn.addEventListener('click', ()=>{
+            const text = currentAccount.address;
+            if (!text) return showToast('no email','error');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(()=> showToast('copied!','success')).catch(()=> fallbackCopy(text));
+            } else fallbackCopy(text);
+        });
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); showToast('copied!','success'); } catch { showToast('copy failed','error'); }
+            document.body.removeChild(ta);
+        }
+
+        deleteMailBtn.addEventListener('click', async ()=>{
+            if (!currentAccount.id) return;
+            showSpinner(deleteMailBtn);
+            await deleteAccount(currentAccount.id);
+            currentAccount = { id:null,address:null,token:null };
+            await getNewEmail();
+            hideSpinner(deleteMailBtn);
+        });
+
+        changeBtn.addEventListener('click', getNewEmail);
+        extendBtn.addEventListener('click', ()=>{ timer = 600; updateTimerDisplay(); showToast('+10 minutes','success'); });
+        refreshBtn.addEventListener('click', checkInbox);
+
+        function updateTimerDisplay() {
+            const min = Math.floor(timer/60), sec = timer%60;
+            timerDisplay.textContent = `${min.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
+            timerDisplay.classList.toggle('text-rose-500', timer<60);
+        }
+
+        function startTimer() { clearInterval(timerInterval); timerInterval = setInterval(()=>{ if(timer>0) timer--; updateTimerDisplay(); if(timer===0) showToast('time expired! extend','warning'); },1000); }
+
+        // dark mode
+        darkToggle.addEventListener('click', ()=>{
+            document.documentElement.classList.toggle('dark');
+            darkToggle.innerHTML = `<span class="material-symbols-outlined text-2xl ${document.documentElement.classList.contains('dark') ? 'text-yellow-300' : 'text-gray-700'}">${document.documentElement.classList.contains('dark') ? 'light_mode' : 'dark_mode'}</span>`;
+        });
+
+        // menu dots
+        menuDots.addEventListener('click', (e)=>{
+            e.stopPropagation();
+            dropdown.classList.toggle('hidden');
+        });
+        document.addEventListener('click', (e) => { if(!menuDots.contains(e.target)) dropdown.classList.add('hidden'); });
+
+        // back / delete email
+        backBtn.addEventListener('click', hideDetail);
+        deleteEmailBtn.addEventListener('click', ()=>{ hideDetail(); showToast('message deleted','success'); });
+
+        // splash & init
+        async function init() {
+            let w = 0;
+            const interval = setInterval(()=>{ w+=2; loadingBar.style.width=w+'%'; if(w>=100){ clearInterval(interval); setTimeout(()=>{ splash.classList.add('opacity-0'); setTimeout(()=>{ splash.classList.add('hidden'); app.classList.remove('hidden'); app.classList.add('opacity-100'); },600); },300); } },25);
+            
+            // load saved theme
+            if(localStorage.theme === 'dark' || (!localStorage.theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                darkToggle.innerHTML = '<span class="material-symbols-outlined text-yellow-300 text-2xl">light_mode</span>';
+            } else darkToggle.innerHTML = '<span class="material-symbols-outlined text-gray-700 text-2xl">dark_mode</span>';
+            
+            await getNewEmail();
+            startTimer();
+            inboxInterval = setInterval(checkInbox, 8000);
+        }
+        init();
+    </script>
+</body>
+</html>
